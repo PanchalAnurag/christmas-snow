@@ -2,7 +2,7 @@ import AppKit
 
 /// A string of twinkling bulbs. The layer's top edge is where the wire hangs from.
 final class LightsLayer: CALayer {
-    static let height: CGFloat = 90
+    static let height: CGFloat = 110
 
     private static let colors: [NSColor] = [
         NSColor(srgbRed: 1, green: 0.18, blue: 0.2, alpha: 1), // red
@@ -43,13 +43,13 @@ final class LightsLayer: CALayer {
         wire.path = path
         wire.fillColor = nil
         wire.strokeColor = CGColor(srgbRed: 0.07, green: 0.25, blue: 0.14, alpha: 1)
-        wire.lineWidth = 2.5
+        wire.lineWidth = 3.5
         addSublayer(wire)
         bulbs.frame = bounds
         addSublayer(bulbs)
 
-        let off = Self.colors.map { Self.bulb($0, lit: false, scale: scale) }
-        let on = Self.colors.map { Self.bulb($0, lit: true, scale: scale) }
+        let off = Self.colors.map { Self.bulb($0, lit: false, scale: scale * Self.bulbScale) }
+        let on = Self.colors.map { Self.bulb($0, lit: true, scale: scale * Self.bulbScale) }
         let perSwag = 5
         for i in 0..<(Int(swags) * perSwag) {
             let x = (CGFloat(i) + 0.5) * swagWidth / CGFloat(perSwag)
@@ -57,8 +57,9 @@ final class LightsLayer: CALayer {
             for (image, lit) in [(off[color], false), (on[color], true)] {
                 let bulb = CALayer()
                 bulb.contents = image
-                bulb.contentsScale = scale
-                bulb.bounds = CGRect(origin: .zero, size: Self.bulbSize)
+                bulb.contentsScale = scale * Self.bulbScale
+                bulb.bounds = CGRect(x: 0, y: 0, width: Self.bulbSize.width * Self.bulbScale,
+                                     height: Self.bulbSize.height * Self.bulbScale)
                 // Anchored at the socket, where the bulb meets the wire.
                 bulb.anchorPoint = CGPoint(x: 0.5, y: Self.socketTop / Self.bulbSize.height)
                 bulb.position = CGPoint(x: x, y: wireY(x) + 1)
@@ -86,6 +87,8 @@ final class LightsLayer: CALayer {
         return fade
     }
 
+    /// Large enough to read as closer than the nearest flakes.
+    private static let bulbScale: CGFloat = 1.4
     private static let bulbSize = CGSize(width: 64, height: 72)
     private static let socketTop: CGFloat = 58
 
@@ -101,7 +104,7 @@ final class LightsLayer: CALayer {
             ctx.drawRadialGradient(g, startCenter: p, startRadius: 0, endCenter: p, endRadius: radius, options: [])
         }
         if lit {
-            gradient([color.withAlphaComponent(0.6), color.withAlphaComponent(0.18), color.withAlphaComponent(0)],
+            gradient([color.withAlphaComponent(0.85), color.withAlphaComponent(0.4), color.withAlphaComponent(0)],
                      [0, 0.5, 1], at: center, radius: 32)
         }
         let glass = CGMutablePath()
