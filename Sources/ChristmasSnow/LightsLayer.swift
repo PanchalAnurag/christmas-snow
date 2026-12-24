@@ -12,6 +12,19 @@ final class LightsLayer: CALayer {
         NSColor(srgbRed: 1, green: 0.45, blue: 0.75, alpha: 1), // pink 
     ]
 
+    /// Holds the bulbs, so twinkling can speed up without affecting the string's own fades.
+    private let bulbs = CALayer()
+
+    /// 1 is the normal pace.
+    func setTwinkleSpeed(_ speed: Double) {
+        // Restart the bulbs' clock from its current time, so they carry on instead of jumping.
+        let now = CACurrentMediaTime()
+        let elapsed = bulbs.convertTime(now, from: nil)
+        bulbs.speed = Float(speed)
+        bulbs.timeOffset = elapsed
+        bulbs.beginTime = now
+    }
+
     init(width: CGFloat, scale: CGFloat) {
         super.init()
         bounds = CGRect(x: 0, y: 0, width: width, height: Self.height)
@@ -32,6 +45,8 @@ final class LightsLayer: CALayer {
         wire.strokeColor = CGColor(srgbRed: 0.07, green: 0.25, blue: 0.14, alpha: 1)
         wire.lineWidth = 2.5
         addSublayer(wire)
+        bulbs.frame = bounds
+        addSublayer(bulbs)
 
         let off = Self.colors.map { Self.bulb($0, lit: false, scale: scale) }
         let on = Self.colors.map { Self.bulb($0, lit: true, scale: scale) }
@@ -49,10 +64,10 @@ final class LightsLayer: CALayer {
                 bulb.position = CGPoint(x: x, y: wireY(x) + 1)
                 bulb.transform = CATransform3DMakeRotation(CGFloat.random(in: -0.15...0.15), 0, 0, 1)
                 if lit {
-                    bulb.transform = sublayers!.last!.transform
+                    bulb.transform = bulbs.sublayers!.last!.transform
                     bulb.add(Self.twinkle(), forKey: "twinkle")
                 }
-                addSublayer(bulb)
+                bulbs.addSublayer(bulb)
             }
         }
     }

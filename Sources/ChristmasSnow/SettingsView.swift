@@ -55,7 +55,10 @@ struct SettingsView: View {
             }
             Section("Decorations") {
                 Toggle("Christmas lights", isOn: $preferences.lights)
+                Slider(value: $preferences.twinkle, in: 0.25...3) { Text("Twinkle speed") }
+                    .disabled(!preferences.lights)
                 Toggle("Snow settles on windows", isOn: $preferences.windowSnow)
+                Toggle("Snow settles on the Dock", isOn: $preferences.dockSnow)
                 Toggle("Dim the screen", isOn: $preferences.dimEnabled)
                 Slider(value: $preferences.dimAmount, in: 0.1...0.8) { Text("Darkness") }
                     .disabled(!preferences.dimEnabled)
@@ -64,9 +67,13 @@ struct SettingsView: View {
                 Slider(value: $preferences.density, in: 0.25...3) { Text("Amount") }
                 Slider(value: $preferences.size, in: 0.5...2) { Text("Size") }
                 Slider(value: $preferences.speed, in: 0.5...2) { Text("Speed") }
+                Slider(value: $preferences.wind, in: -1...1) {
+                    Text("Wind")
+                } minimumValueLabel: { Text("Left") } maximumValueLabel: { Text("Right") }
+                Button("No Wind") { preferences.wind = 0 }.disabled(preferences.wind == 0)
             }
         }
         .formStyle(.grouped)
-        .frame(width: 440, height: 770)
+        .frame(width: 440, height: min(940, (NSScreen.main?.visibleFrame.height ?? 800) - 60))
     }
 }

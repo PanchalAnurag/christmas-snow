@@ -4,9 +4,12 @@ import CoreGraphics
 public struct WindowInfo: Equatable {
     public let id: Int
     public let frame: CGRect
-    public init(id: Int, frame: CGRect) {
+    /// How far in from each side the top edge is flat enough to hold snow.
+    public let cornerInset: CGFloat
+    public init(id: Int, frame: CGRect, cornerInset: CGFloat = 6) {
         self.id = id
         self.frame = frame
+        self.cornerInset = cornerInset
     }
 }
 
@@ -20,7 +23,6 @@ public struct Ledge: Hashable {
 }
 
 public enum WindowLedges {
-    static let cornerInset: CGFloat = 6
     static let minWidth: CGFloat = 40
     /// Room a pile needs above the edge; a nearer window ending inside it hides the edge.
     static let clearance: CGFloat = 12
@@ -32,8 +34,8 @@ public enum WindowLedges {
             let y = window.frame.minY
             // Skip full-screen windows and edges off this screen.
             guard y > screen.minY + 4, y < screen.maxY else { continue }
-            let start = max(window.frame.minX + cornerInset, screen.minX)
-            let end = min(window.frame.maxX - cornerInset, screen.maxX)
+            let start = max(window.frame.minX + window.cornerInset, screen.minX)
+            let end = min(window.frame.maxX - window.cornerInset, screen.maxX)
             guard start < end else { continue }
 
             var open = [(start, end)]

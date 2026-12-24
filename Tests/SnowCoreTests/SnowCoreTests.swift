@@ -188,3 +188,29 @@ private extension SnowStateMachine {
         #expect(spans([window(1, 1200, 100, 400, 300)], id: 1).isEmpty)
     }
 }
+
+@Suite struct DockGeometryTests {
+    let screen = CGRect(x: 0, y: 0, width: 2560, height: 1440)
+
+    @Test func matchesAMeasuredDock() throws {
+        let f = try #require(DockGeometry.frame(screen: screen, inset: 92, tileSize: 66, tiles: 18, separators: 1))
+        #expect(abs(f.minX - 626) < 1 && abs(f.width - 1308) < 1 && f.minY == 1344)
+    }
+
+    @Test func hiddenDockHasNoFrame() {
+        #expect(DockGeometry.frame(screen: screen, inset: 4, tileSize: 66, tiles: 18, separators: 1) == nil)
+    }
+
+    @Test func crowdedDockShrinksAndStaysOnScreen() throws {
+        let f = try #require(DockGeometry.frame(screen: screen, inset: 62, tileSize: 66, tiles: 80, separators: 1))
+        #expect(f.width == 2560 && f.minX == 0)
+    }
+
+    @Test func dockHidesWindowEdgesBehindIt() {
+        let dock = WindowInfo(id: -1, frame: CGRect(x: 600, y: 1344, width: 1300, height: 96), cornerInset: 20)
+        let window = WindowInfo(id: 1, frame: CGRect(x: 700, y: 1380, width: 400, height: 300))
+        let ledges = WindowLedges.find(in: [dock, window], screen: screen)
+        #expect(ledges.map(\.windowID) == [-1])
+        #expect(ledges.first?.minX == 620 && ledges.first?.maxX == 1880)
+    }
+}

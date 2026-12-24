@@ -7,6 +7,9 @@ struct Decor: Equatable {
     var dim: Double
     var lights: Bool
     var windowSnow: Bool
+    var dockSnow: Bool
+    /// Twinkle speed of the lights; 1 is normal.
+    var twinkle: Double
 }
 
 /// Everything drawn on one screen. Back to front: dimming, snow on windows, falling snow, lights.
@@ -18,6 +21,7 @@ final class SceneView: NSView {
     private let piles = SnowPileLayer()
     private let lights: LightsLayer
     private let displayBounds: CGRect
+    private let dockInset: CGFloat
     private var decor: Decor
     private var active = false
 
@@ -25,6 +29,7 @@ final class SceneView: NSView {
         let frame = NSRect(origin: .zero, size: screen.frame.size)
         let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID
         displayBounds = CGDisplayBounds(number ?? CGMainDisplayID())
+        dockInset = screen.visibleFrame.minY - screen.frame.minY
         flakes = SnowEmitterView(frame: frame, style: style)
         lights = LightsLayer(width: frame.width, scale: screen.backingScaleFactor)
         self.decor = decor
@@ -48,6 +53,7 @@ final class SceneView: NSView {
         lights.anchorPoint = CGPoint(x: 0, y: 1)
         lights.position = CGPoint(x: 0, y: bounds.height - menuBarHeight)
         lights.opacity = 0
+        lights.setTwinkleSpeed(decor.twinkle)
         front.layer?.addSublayer(lights)
 
         [back, flakes, front].forEach(addSubview)
@@ -62,13 +68,26 @@ final class SceneView: NSView {
     }
 
     func setDecor(_ decor: Decor) {
+        guard decor != self.decor else { return }
+        if decor.twinkle != self.decor.twinkle { lights.setTwinkleSpeed(decor.twinkle) }
         self.decor = decor
         refreshDecor()
     }
 
     func updateWindows(_ windows: [WindowInfo]) {
-        guard active, decor.windowSnow else { return }
-        piles.update(windows: windows, screen: displayBounds)
+        guard active, decor.windowSnow || decor.dockSnow else { return }
+        // The Dock is in front of ordinary windows, so it goes first and hides edges behind it.
+        let dock = dockWindow(among: windows).map { [$0] } ?? []
+        piles.update(windows: (decor.dockSnow ? dock : []) + (decor.windowSnow ? windows : []),
+                     screen: displayBounds)
+    }
+
+    private func dockWindow(among windows: [WindowInfo]) -> WindowInfo? {
+        // A full-screen app covers the Dock.
+        guard !windows.contains(where: { $0.frame == displayBounds }), let info = DockInfo.current(),
+              let frame = DockGeometry.frame(screen: displayBounds, inset: dockInset, tileSize: info.tileSize,
+                                             tiles: info.tiles, separators: info.separators) else { return nil }
+        return WindowInfo(id: -1, frame: frame, cornerInset: 20)
     }
 
     private func refreshDecor() {
@@ -78,6 +97,6 @@ final class SceneView: NSView {
         dimLayer.opacity = active ? Float(decor.dim) : 0
         lights.opacity = active && decor.lights ? 1 : 0
         CATransaction.commit()
-        if !active || !decor.windowSnow { piles.melt() }
+        if !active || !(decor.windowSnow || decor.dockSnow) { piles.melt() }
     }
 }

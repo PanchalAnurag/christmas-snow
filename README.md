@@ -21,10 +21,14 @@ account, a Developer ID signature and notarization.
 - Snow starts after the idle delay (2 minutes by default). On input, no new flakes appear and the rest
   finish falling.
 - **Snow Now** keeps snowing while you work, until you choose **Stop Snow**.
-- **Christmas Lights**, **Snow on Windows** and **Dim Screen** can each be turned on or off from the menu
-  bar or in Settings. All three fade away as soon as you are back.
+- **Christmas Lights**, **Snow on Windows**, **Snow on Dock** and **Dim Screen** can each be turned on or off from the menu
+  bar or in Settings. They all fade away as soon as you are back.
 - Snow builds up on windows over about two minutes, faster with a higher Amount. Moving a window shakes
   its snow off. Falling flakes pass in front of windows rather than landing on them.
+- Snow settles on a Dock at the bottom of the screen. Its width is worked out from the icon size and count,
+  because macOS only shares the exact position with apps that have the Accessibility permission. Minimized
+  windows are not counted, so the drift is a little narrow when there are some.
+- **Wind** slants the snow left or right, and **Twinkle speed** sets the pace of the lights.
 - Snow does not start while an app keeps the display awake, such as a video or call. Tools like
   `caffeinate -d` count too. This can be turned off in Settings.
 - Snow does not stop the display from sleeping, so pick a delay shorter than your display sleep time.

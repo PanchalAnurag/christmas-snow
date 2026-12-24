@@ -46,18 +46,18 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, Obse
         observeSystem()
         // Published values arrive before they are stored, so hop to the next run-loop pass.
         let p = preferences
-        Publishers.Merge4(p.$themeID.map { _ in () }, p.$density.map { _ in () },
-                          p.$size.map { _ in () }, p.$speed.map { _ in () })
-            .dropFirst(4)
+        Publishers.Merge5(p.$themeID.map { _ in () }, p.$density.map { _ in () }, p.$size.map { _ in () },
+                          p.$speed.map { _ in () }, p.$wind.map { _ in () })
+            .dropFirst(5)
             .debounce(for: .milliseconds(250), scheduler: RunLoop.main)
             .sink { [weak self] in self?.restartIfSnowing() }
             .store(in: &subscriptions)
 
-        Publishers.CombineLatest4(p.$dimEnabled, p.$dimAmount, p.$lights, p.$windowSnow)
-            .dropFirst()
-            .sink { [weak self] dimEnabled, dimAmount, lights, windowSnow in
-                self?.overlays.setDecor(
-                    Decor(dim: dimEnabled ? dimAmount : 0, lights: lights, windowSnow: windowSnow))
+        // Decorations update live. The main queue, unlike the run loop, also runs while a slider is dragged.
+        p.objectWillChange.receive(on: DispatchQueue.main)
+            .sink { [weak self] in
+                guard let self else { return }
+                overlays.setDecor(decor)
             }
             .store(in: &subscriptions)
 
@@ -113,7 +113,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, Obse
                       enabled: !preferences.paused, blocked: blocked,
                       drainDuration: overlays.drainDuration)
         }
-        if case .snowing = machine.state, preferences.windowSnow {
+        if case .snowing = machine.state, preferences.windowSnow || preferences.dockSnow {
             overlays.updateWindows(WindowList.current())
         }
     }
@@ -139,13 +139,15 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, Obse
 
     private var style: SnowStyle? {
         currentTheme.map {
-            SnowStyle(theme: $0, density: preferences.density, size: preferences.size, speed: preferences.speed)
+            SnowStyle(theme: $0, density: preferences.density, size: preferences.size, speed: preferences.speed,
+                      wind: preferences.wind)
         }
     }
 
     private var decor: Decor {
         Decor(dim: preferences.dimEnabled ? preferences.dimAmount : 0,
-              lights: preferences.lights, windowSnow: preferences.windowSnow)
+              lights: preferences.lights, windowSnow: preferences.windowSnow,
+              dockSnow: preferences.dockSnow, twinkle: preferences.twinkle)
     }
 
     /// Rebuilds the overlays after a settings or display change.
@@ -220,6 +222,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, Obse
         menu.addItem(withTitle: "Theme", action: nil, keyEquivalent: "").submenu = themeMenu
         add("Christmas Lights", #selector(toggleLights), to: menu).state = preferences.lights ? .on : .off
         add("Snow on Windows", #selector(toggleWindowSnow), to: menu).state = preferences.windowSnow ? .on : .off
+        add("Snow on Dock", #selector(toggleDockSnow), to: menu).state = preferences.dockSnow ? .on : .off
         add("Dim Screen", #selector(toggleDim), to: menu).state = preferences.dimEnabled ? .on : .off
         menu.addItem(.separator())
         _ = add("Settings…", #selector(openSettings), key: ",", to: menu)
@@ -241,6 +244,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, Obse
 
     @objc private func toggleLights() { preferences.lights.toggle() }
     @objc private func toggleWindowSnow() { preferences.windowSnow.toggle() }
+    @objc private func toggleDockSnow() { preferences.dockSnow.toggle() }
     @objc private func toggleDim() { preferences.dimEnabled.toggle() }
 
     @objc private func chooseTheme(_ sender: NSMenuItem) {
