@@ -1,0 +1,51 @@
+# Christmas Snow
+
+A macOS menu bar app that lets snow, Santa hats, candy or your own images fall over the desktop when
+the computer has been idle for a while. Clicks and typing pass through to the apps underneath.
+
+## Build and run
+
+Needs macOS 14 or later and the Xcode command line tools (`xcode-select --install`).
+
+    scripts/build-app.sh
+    open dist/ChristmasSnow.app
+
+Look for the snowflake in the menu bar. If it is hidden, open the app again to show Settings.
+To use "Open at login", move the app to `/Applications` first.
+
+The build is signed for this Mac only. Sharing it without security warnings needs an Apple Developer
+account, a Developer ID signature and notarization.
+
+## Behaviour
+
+- Snow starts after the idle delay (2 minutes by default). On input, no new flakes appear and the rest
+  finish falling.
+- **Snow Now** keeps snowing while you work, until you choose **Stop Snow**.
+- Snow does not start while an app keeps the display awake, such as a video or call. Tools like
+  `caffeinate -d` count too. This can be turned off in Settings.
+- Snow does not stop the display from sleeping, so pick a delay shorter than your display sleep time.
+
+## Themes
+
+**Settings > Add Images…** adds your images to a "My Images" theme. For more control, make a folder in
+`~/Library/Application Support/ChristmasSnow/Themes` with some images and a `theme.json`:
+
+    { "name": "Stars", "images": ["star.png"], "size": 40, "speed": 110, "spin": 0.8, "density": 0.4 }
+
+Only `name` and `images` are required. `size` is in points, `speed` in points per second, `spin` in
+radians per second, and a `density` of 1 is normal snowfall. Images are scaled down to 256 pixels.
+
+Redraw the built-in artwork with `swift scripts/make-art.swift Resources/Themes`.
+
+## Tests
+
+With full Xcode: `swift test`. With only the command line tools:
+
+    swift test -Xswiftc -load-plugin-library -Xswiftc \
+      /Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing/libTestingMacros.dylib
+
+## Windows, later
+
+`Resources/Themes` and the `theme.json` format can be reused as they are. The Windows app would need a
+layered, click-through, topmost window per monitor (`WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE`),
+`GetLastInputInfo` for idle time, a tray icon, and the same states as `SnowStateMachine.swift`.

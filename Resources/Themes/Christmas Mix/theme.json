@@ -1,0 +1,17 @@
+{
+  "density" : 0.59999999999999998,
+  "images" : [
+    "flake-1.png",
+    "flake-2.png",
+    "flake-3.png",
+    "santa-hat.png",
+    "candy-cane.png",
+    "peppermint.png",
+    "candy-red.png",
+    "candy-green.png"
+  ],
+  "name" : "Christmas Mix",
+  "size" : 40,
+  "speed" : 100,
+  "spin" : 0.69999999999999996
+}

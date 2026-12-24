@@ -1,0 +1,13 @@
+{
+  "density" : 0.40000000000000002,
+  "images" : [
+    "candy-cane.png",
+    "peppermint.png",
+    "candy-red.png",
+    "candy-green.png"
+  ],
+  "name" : "Candy",
+  "size" : 46,
+  "speed" : 120,
+  "spin" : 1
+}

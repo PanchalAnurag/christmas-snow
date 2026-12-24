@@ -1,0 +1,12 @@
+{
+  "density" : 1,
+  "images" : [
+    "flake-1.png",
+    "flake-2.png",
+    "flake-3.png"
+  ],
+  "name" : "Snowflakes",
+  "size" : 26,
+  "speed" : 85,
+  "spin" : 0.59999999999999998
+}
