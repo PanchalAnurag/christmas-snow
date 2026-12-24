@@ -1,0 +1,36 @@
+name: Windows
+
+on:
+  push:
+    paths: ["windows/**", "Resources/Themes/**", ".github/workflows/windows.yml"]
+  pull_request:
+    paths: ["windows/**", "Resources/Themes/**", ".github/workflows/windows.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  logic:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet test windows/SnowCore.Tests
+
+  app:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet publish windows/ChristmasSnow -c Release -r win-x64 -o out/ChristmasSnow
+      - name: Run the app and take pictures
+        run: windows/smoke-test.ps1 -App out/ChristmasSnow/ChristmasSnow.exe -Pictures out/pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures, path: out/pictures }
+      - uses: actions/upload-artifact@v4
+        with: { name: ChristmasSnow-windows-x64, path: out/ChristmasSnow }
