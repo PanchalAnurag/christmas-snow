@@ -19,8 +19,8 @@ to show Settings. Works on Apple and Intel Macs with macOS 14 or later.
 ## Download for Windows (beta)
 
 1. Download **ChristmasSnow-windows-x64.zip** from the
-   [beta release](https://github.com/PanchalAnurag/christmas-snow/releases/tag/v1.1.0-beta.1), right-click it
-   and choose **Extract All**.
+   [latest release](https://github.com/PanchalAnurag/christmas-snow/releases/latest), right-click it and
+   choose **Extract All**.
 2. Open **ChristmasSnow.exe**. Keep the `Themes` folder next to it.
 3. Windows may say it protected your PC, because the app isn't signed. Click **More info**, then
    **Run anyway**.
