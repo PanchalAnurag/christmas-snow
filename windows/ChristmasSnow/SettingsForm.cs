@@ -36,7 +36,7 @@ internal sealed class SettingsForm : Form
         Font = SystemFonts.MessageBoxFont!;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = MinimizeBox = false;
-        StartPosition = FormStartPosition.CenterScreen;
+        StartPosition = FormStartPosition.Manual;
         AutoScroll = true;
         Controls.Add(table);
 
@@ -95,8 +95,11 @@ internal sealed class SettingsForm : Form
     private void FitToContent()
     {
         var size = table.GetPreferredSize(Size.Empty);
-        var room = Screen.FromControl(this).WorkingArea.Height - 80;
+        var area = Screen.FromControl(this).WorkingArea;
+        var room = area.Height - 80;
         ClientSize = new Size(size.Width + (size.Height > room ? SystemInformation.VerticalScrollBarWidth : 0), Math.Min(size.Height, room));
+        // Centre before it first appears; afterwards leave it where the user put it.
+        if (!Visible) Location = new Point(area.Left + (area.Width - Width) / 2, area.Top + (area.Height - Height) / 2);
     }
 
     public void ShowPreferences()

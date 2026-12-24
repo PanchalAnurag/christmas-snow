@@ -10,6 +10,8 @@ Add-Type -Namespace Win -Name Api -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
 [DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint flags);
 [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(System.Drawing.Point p);
+[StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left, Top, Right, Bottom; }
+[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out Rect r);
 '@ -ReferencedAssemblies System.Drawing.Primitives
 [void][Win.Api]::SetProcessDPIAware()
 $App = (Resolve-Path $App).Path
@@ -58,6 +60,10 @@ Write-Host ("Memory: {0:N0} MB" -f ($p.WorkingSet64 / 1MB))
 Save-Screen 'snow'
 Start-Process $App; Start-Sleep 4
 Check 'Opening it again shows Settings' ([Win.Api]::FindWindow([NullString]::Value, 'Christmas Snow') -ne 0)
+$r = New-Object Win.Api+Rect
+[void][Win.Api]::GetWindowRect([Win.Api]::FindWindow([NullString]::Value, 'Christmas Snow'), [ref]$r)
+$area = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+Check 'Settings fits on the screen' ($r.Top -ge $area.Top -and $r.Bottom -le $area.Bottom)
 Save-Screen 'settings'
 Check 'Still running' (-not $p.HasExited)
 Stop-Process $p; Start-Sleep 1
