@@ -54,18 +54,6 @@ radians per second, and a `density` of 1 is normal snowfall. Images are scaled d
 
 Redraw the built-in artwork with `swift scripts/make-art.swift Resources/Themes`.
 
-## Tests
-
-With full Xcode: `swift test`. With only the command line tools:
-
-    swift test -Xswiftc -load-plugin-library -Xswiftc \
-      /Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing/libTestingMacros.dylib
-
-## Windows, later
-
-`Resources/Themes` and the `theme.json` format can be reused as they are. The Windows app would need a
-layered, click-through, topmost window per monitor (`WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE`),
-`GetLastInputInfo` for idle time, a tray icon, and the same states as `SnowStateMachine.swift`.
 
 ## License
 
