@@ -57,3 +57,7 @@ With full Xcode: `swift test`. With only the command line tools:
 `Resources/Themes` and the `theme.json` format can be reused as they are. The Windows app would need a
 layered, click-through, topmost window per monitor (`WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE`),
 `GetLastInputInfo` for idle time, a tray icon, and the same states as `SnowStateMachine.swift`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
