@@ -3,6 +3,8 @@
 A macOS menu bar app that lets snow, Santa hats, candy or your own images fall over the desktop when
 the computer has been idle for a while. Clicks and typing pass through to the apps underneath.
 
+![Snow, hats and candy falling over a dimmed Mac desktop, with twinkling Christmas lights along the top and snow settled on the windows and Dock](docs/demo.gif)
+
 ## Build and run
 
 Needs macOS 14 or later and the Xcode command line tools (`xcode-select --install`).
