@@ -1,11 +1,11 @@
 # Christmas Snow
 
-A macOS menu bar app that lets snow, Santa hats, candy or your own images fall over the desktop when
-the computer has been idle for a while. Clicks and typing pass through to the apps underneath.
+An app for Mac, and now Windows (beta), that lets snow, Santa hats, candy or your own images fall over the
+desktop when the computer has been idle for a while. Clicks and typing pass through to the apps underneath.
 
 ![Snow, hats and candy falling over a dimmed Mac desktop, with twinkling Christmas lights along the top and snow settled on the windows and Dock](docs/demo.gif)
 
-## Download
+## Download for Mac
 
 1. Download **ChristmasSnow.zip** from the
    [latest release](https://github.com/PanchalAnurag/christmas-snow/releases/latest) and unzip it.
@@ -16,7 +16,24 @@ the computer has been idle for a while. Clicks and typing pass through to the ap
 Look for the snowflake in the menu bar and choose **Snow Now**. If the icon is hidden, open the app again
 to show Settings. Works on Apple and Intel Macs with macOS 14 or later.
 
+## Download for Windows (beta)
+
+1. Download **ChristmasSnow-windows-x64.zip** from the
+   [beta release](https://github.com/PanchalAnurag/christmas-snow/releases/tag/v1.1.0-beta.1), right-click it
+   and choose **Extract All**.
+2. Open **ChristmasSnow.exe**. Keep the `Themes` folder next to it.
+3. Windows may say it protected your PC, because the app isn't signed. Click **More info**, then
+   **Run anyway**.
+
+Click the snowflake near the clock for Settings, or right-click it and choose **Snow Now**. It may be behind
+the **^** arrow. Works on 64-bit Windows 10 and 11, with nothing else to install.
+
+This is a beta: it passes automated tests on Windows but has not been tried on many PCs. Please
+[report any problems](https://github.com/PanchalAnurag/christmas-snow/issues).
+
 ## Build it yourself
+
+### Mac
 
 Needs the Xcode command line tools (`xcode-select --install`).
 
@@ -25,7 +42,16 @@ Needs the Xcode command line tools (`xcode-select --install`).
 
 `scripts/build-app.sh --release` builds for both Apple and Intel Macs and makes the zip for a release.
 
+### Windows
+
+Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
+    dotnet run --project windows/ChristmasSnow
+    dotnet test windows/SnowCore.Tests
+
 ## Behaviour
+
+On Windows, read "taskbar" for "Dock" and "tray icon" for "menu bar".
 
 - Snow starts after the idle delay (2 minutes by default). On input, no new flakes appear and the rest
   finish falling.
@@ -44,8 +70,8 @@ Needs the Xcode command line tools (`xcode-select --install`).
 
 ## Themes
 
-**Settings > Add Images…** adds your images to a "My Images" theme. For more control, make a folder in
-`~/Library/Application Support/ChristmasSnow/Themes` with some images and a `theme.json`:
+**Add Images…** in Settings adds your images to a "My Images" theme. For more control, make a folder in
+`~/Library/Application Support/ChristmasSnow/Themes` (on Windows, `%APPDATA%\ChristmasSnow\Themes`) with some images and a `theme.json`:
 
     { "name": "Stars", "images": ["star.png"], "size": 40, "speed": 110, "spin": 0.8, "density": 0.4 }
 

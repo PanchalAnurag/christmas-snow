@@ -11,7 +11,7 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationIcon>snow.ico</ApplicationIcon>
     <AssemblyTitle>Christmas Snow</AssemblyTitle>
-    <Version>1.0.0</Version>
+    <Version>1.1.0-beta.1</Version>
     <InvariantGlobalization>true</InvariantGlobalization>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <DebugType>none</DebugType>
@@ -28,6 +28,16 @@
     <PackageReference Include="Vortice.Direct3D11" Version="3.9.0" />
     <PackageReference Include="Vortice.DirectComposition" Version="3.9.0" />
     <EmbeddedResource Include="snow.ico" LogicalName="snow.ico" />
+    <Content Include="../../LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="Licenses/**" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Content Include="../../Resources/Themes/**" LinkBase="Themes" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
+  <!-- The exe contains .NET, so its licence and notices go with it. -->
+  <Target Name="CopyDotNetNotices" AfterTargets="Publish">
+    <ItemGroup>
+      <DotNetNotice Include="%(ResolvedRuntimePack.PackageDirectory)/LICENSE*" Pack="%(ResolvedRuntimePack.Identity)" />
+      <DotNetNotice Include="%(ResolvedRuntimePack.PackageDirectory)/THIRD-PARTY-NOTICES*" Pack="%(ResolvedRuntimePack.Identity)" />
+    </ItemGroup>
+    <Copy SourceFiles="@(DotNetNotice)" DestinationFiles="@(DotNetNotice->'$(PublishDir)Licenses/%(Pack)-%(Filename).txt')" />
+  </Target>
 </Project>
