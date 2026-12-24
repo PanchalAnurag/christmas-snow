@@ -5,10 +5,11 @@ final class LightsLayer: CALayer {
     static let height: CGFloat = 90
 
     private static let colors: [NSColor] = [
-        NSColor(srgbRed: 1, green: 0.18, blue: 0.2, alpha: 1),
-        NSColor(srgbRed: 1, green: 0.76, blue: 0.2, alpha: 1),
-        NSColor(srgbRed: 0.2, green: 0.85, blue: 0.4, alpha: 1),
-        NSColor(srgbRed: 0.3, green: 0.6, blue: 1, alpha: 1),
+        NSColor(srgbRed: 1, green: 0.18, blue: 0.2, alpha: 1), // red
+        NSColor(srgbRed: 1, green: 0.76, blue: 0.2, alpha: 1), // gold
+        NSColor(srgbRed: 0.2, green: 0.85, blue: 0.4, alpha: 1), // green
+        NSColor(srgbRed: 0.3, green: 0.35, blue: 1, alpha: 1), // blue --> Purple
+        NSColor(srgbRed: 1, green: 0.45, blue: 0.75, alpha: 1), // pink 
     ]
 
     init(width: CGFloat, scale: CGFloat) {
