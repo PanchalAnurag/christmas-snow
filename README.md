@@ -5,18 +5,25 @@ the computer has been idle for a while. Clicks and typing pass through to the ap
 
 ![Snow, hats and candy falling over a dimmed Mac desktop, with twinkling Christmas lights along the top and snow settled on the windows and Dock](docs/demo.gif)
 
-## Build and run
+## Download
 
-Needs macOS 14 or later and the Xcode command line tools (`xcode-select --install`).
+1. Download **ChristmasSnow.zip** from the
+   [latest release](https://github.com/PanchalAnurag/christmas-snow/releases/latest) and unzip it.
+2. Move **ChristmasSnow** to your Applications folder and open it.
+3. macOS will say it can't verify the app, because it isn't notarized by Apple. Click **Done**, open
+   **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. You only do this once.
+
+Look for the snowflake in the menu bar and choose **Snow Now**. If the icon is hidden, open the app again
+to show Settings. Works on Apple and Intel Macs with macOS 14 or later.
+
+## Build it yourself
+
+Needs the Xcode command line tools (`xcode-select --install`).
 
     scripts/build-app.sh
     open dist/ChristmasSnow.app
 
-Look for the snowflake in the menu bar. If it is hidden, open the app again to show Settings.
-To use "Open at login", move the app to `/Applications` first.
-
-The build is signed for this Mac only. Sharing it without security warnings needs an Apple Developer
-account, a Developer ID signature and notarization.
+`scripts/build-app.sh --release` builds for both Apple and Intel Macs and makes the zip for a release.
 
 ## Behaviour
 

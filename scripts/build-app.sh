@@ -1,13 +1,30 @@
 #!/bin/bash
-# Builds dist/ChristmasSnow.app, signed for use on this Mac only.
+# Builds dist/ChristmasSnow.app with an ad-hoc signature.
+# With --release, builds for Apple and Intel Macs and also makes dist/ChristmasSnow.zip.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-swift build -c release --product ChristmasSnow
 app=dist/ChristmasSnow.app
+if [[ "${1:-}" == "--release" ]]; then
+    # One app for Apple and Intel Macs: build each in its own folder at the same time, then join them.
+    build() { swift build -c release --product ChristmasSnow --triple "$1-apple-macosx14.0" --scratch-path ".build/$1"; }
+    build arm64 & arm=$!
+    build x86_64 & intel=$!
+    wait $arm
+    wait $intel
+    binary=.build/ChristmasSnow-universal
+    lipo -create -output "$binary" \
+        "$(swift build -c release --triple arm64-apple-macosx14.0 --scratch-path .build/arm64 --show-bin-path)/ChristmasSnow" \
+        "$(swift build -c release --triple x86_64-apple-macosx14.0 --scratch-path .build/x86_64 --show-bin-path)/ChristmasSnow"
+    # Drops debug details, which include paths on the build machine.
+    strip -S -x "$binary"
+else
+    swift build -c release --product ChristmasSnow
+    binary="$(swift build -c release --show-bin-path)/ChristmasSnow"
+fi
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp "$(swift build -c release --show-bin-path)/ChristmasSnow" "$app/Contents/MacOS/"
+cp "$binary" "$app/Contents/MacOS/ChristmasSnow"
 cp -R Resources/Themes "$app/Contents/Resources/Themes"
 cat > "$app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -25,3 +42,9 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 PLIST
 codesign --force --sign - "$app"
 echo "Built $app"
+
+if [[ "${1:-}" == "--release" ]]; then
+    rm -f dist/ChristmasSnow.zip
+    ditto -c -k --keepParent "$app" dist/ChristmasSnow.zip
+    echo "Built dist/ChristmasSnow.zip"
+fi
