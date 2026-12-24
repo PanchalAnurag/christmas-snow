@@ -1,4 +1,5 @@
 import AppKit
+import SnowCore
 
 /// See-through window that covers one screen and never takes clicks or focus.
 private final class OverlayPanel: NSPanel {
@@ -26,25 +27,29 @@ private final class OverlayPanel: NSPanel {
 /// Owns one overlay per display. Overlays exist only while there is snow on screen.
 @MainActor
 final class OverlayController {
-    private var overlays: [(panel: OverlayPanel, view: SnowEmitterView)] = []
+    private var overlays: [(panel: OverlayPanel, view: SceneView)] = []
 
-    var drainDuration: TimeInterval { overlays.map(\.view.maxLifetime).max() ?? 0 }
+    var drainDuration: TimeInterval { overlays.map(\.view.drainDuration).max() ?? 0 }
 
     /// Starts snow, or resumes it if flakes are still falling.
-    func start(style: SnowStyle) {
+    func start(style: SnowStyle, decor: Decor) {
         if overlays.isEmpty {
             overlays = NSScreen.screens.map { screen in
-                let view = SnowEmitterView(frame: NSRect(origin: .zero, size: screen.frame.size), style: style)
+                let view = SceneView(screen: screen, style: style, decor: decor)
                 let panel = OverlayPanel(screen: screen, content: view)
                 panel.orderFrontRegardless()
                 return (panel, view)
             }
-        } else {
-            overlays.forEach { $0.view.setEmitting(true) }
         }
+        overlays.forEach { $0.view.setActive(true) }
     }
 
-    func stopEmitting() { overlays.forEach { $0.view.setEmitting(false) } }
+    /// Existing flakes finish falling; dimming, lights and window snow fade away.
+    func stop() { overlays.forEach { $0.view.setActive(false) } }
+
+    func setDecor(_ decor: Decor) { overlays.forEach { $0.view.setDecor(decor) } }
+
+    func updateWindows(_ windows: [WindowInfo]) { overlays.forEach { $0.view.updateWindows(windows) } }
 
     func hide() {
         overlays.forEach { $0.panel.close() }

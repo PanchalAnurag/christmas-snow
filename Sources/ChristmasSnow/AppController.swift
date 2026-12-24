@@ -53,6 +53,14 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, Obse
             .sink { [weak self] in self?.restartIfSnowing() }
             .store(in: &subscriptions)
 
+        Publishers.CombineLatest4(p.$dimEnabled, p.$dimAmount, p.$lights, p.$windowSnow)
+            .dropFirst()
+            .sink { [weak self] dimEnabled, dimAmount, lights, windowSnow in
+                self?.overlays.setDecor(
+                    Decor(dim: dimEnabled ? dimAmount : 0, lights: lights, windowSnow: windowSnow))
+            }
+            .store(in: &subscriptions)
+
         scheduleTimer()
         if UserDefaults.standard.bool(forKey: "snowNow") { toggleSnow() }
     }
@@ -105,6 +113,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, Obse
                       enabled: !preferences.paused, blocked: blocked,
                       drainDuration: overlays.drainDuration)
         }
+        if case .snowing = machine.state, preferences.windowSnow {
+            overlays.updateWindows(WindowList.current())
+        }
     }
 
     private func transition(_ change: (inout SnowStateMachine) -> Void) {
@@ -120,9 +131,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, Obse
         case .waiting:
             overlays.hide()
         case .snowing:
-            if let style { overlays.start(style: style) }
+            if let style { overlays.start(style: style, decor: decor) }
         case .draining:
-            overlays.stopEmitting()
+            overlays.stop()
         }
     }
 
@@ -130,6 +141,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, Obse
         currentTheme.map {
             SnowStyle(theme: $0, density: preferences.density, size: preferences.size, speed: preferences.speed)
         }
+    }
+
+    private var decor: Decor {
+        Decor(dim: preferences.dimEnabled ? preferences.dimAmount : 0,
+              lights: preferences.lights, windowSnow: preferences.windowSnow)
     }
 
     /// Rebuilds the overlays after a settings or display change.
@@ -202,6 +218,10 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, Obse
             item.state = theme.id == currentTheme?.id ? .on : .off
         }
         menu.addItem(withTitle: "Theme", action: nil, keyEquivalent: "").submenu = themeMenu
+        add("Christmas Lights", #selector(toggleLights), to: menu).state = preferences.lights ? .on : .off
+        add("Snow on Windows", #selector(toggleWindowSnow), to: menu).state = preferences.windowSnow ? .on : .off
+        add("Dim Screen", #selector(toggleDim), to: menu).state = preferences.dimEnabled ? .on : .off
+        menu.addItem(.separator())
         _ = add("Settings…", #selector(openSettings), key: ",", to: menu)
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Christmas Snow", action: #selector(NSApplication.terminate), keyEquivalent: "q")
@@ -218,6 +238,10 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, Obse
     }
 
     @objc private func togglePause() { preferences.paused.toggle() }
+
+    @objc private func toggleLights() { preferences.lights.toggle() }
+    @objc private func toggleWindowSnow() { preferences.windowSnow.toggle() }
+    @objc private func toggleDim() { preferences.dimEnabled.toggle() }
 
     @objc private func chooseTheme(_ sender: NSMenuItem) {
         if let id = sender.representedObject as? String { preferences.themeID = id }

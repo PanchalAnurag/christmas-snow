@@ -21,6 +21,10 @@ account, a Developer ID signature and notarization.
 - Snow starts after the idle delay (2 minutes by default). On input, no new flakes appear and the rest
   finish falling.
 - **Snow Now** keeps snowing while you work, until you choose **Stop Snow**.
+- **Christmas Lights**, **Snow on Windows** and **Dim Screen** can each be turned on or off from the menu
+  bar or in Settings. All three fade away as soon as you are back.
+- Snow builds up on windows over about two minutes, faster with a higher Amount. Moving a window shakes
+  its snow off. Falling flakes pass in front of windows rather than landing on them.
 - Snow does not start while an app keeps the display awake, such as a video or call. Tools like
   `caffeinate -d` count too. This can be turned off in Settings.
 - Snow does not stop the display from sleeping, so pick a delay shorter than your display sleep time.

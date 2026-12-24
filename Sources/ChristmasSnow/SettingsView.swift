@@ -53,6 +53,13 @@ struct SettingsView: View {
                     Button("Show Theme Folder") { controller.showThemeFolder() }
                 }
             }
+            Section("Decorations") {
+                Toggle("Christmas lights", isOn: $preferences.lights)
+                Toggle("Snow settles on windows", isOn: $preferences.windowSnow)
+                Toggle("Dim the screen", isOn: $preferences.dimEnabled)
+                Slider(value: $preferences.dimAmount, in: 0.1...0.8) { Text("Darkness") }
+                    .disabled(!preferences.dimEnabled)
+            }
             Section("Look") {
                 Slider(value: $preferences.density, in: 0.25...3) { Text("Amount") }
                 Slider(value: $preferences.size, in: 0.5...2) { Text("Size") }
@@ -60,6 +67,6 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 440, height: 570)
+        .frame(width: 440, height: 770)
     }
 }

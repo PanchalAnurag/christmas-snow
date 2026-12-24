@@ -151,3 +151,40 @@ private extension SnowStateMachine {
         #expect(store.loadAll().isEmpty)
     }
 }
+
+@Suite struct WindowLedgeTests {
+    let screen = CGRect(x: 0, y: 0, width: 1000, height: 800)
+
+    func window(_ id: Int, _ x: Double, _ y: Double, _ w: Double, _ h: Double) -> WindowInfo {
+        WindowInfo(id: id, frame: CGRect(x: x, y: y, width: w, height: h))
+    }
+    func spans(_ windows: [WindowInfo], id: Int) -> [[CGFloat]] {
+        WindowLedges.find(in: windows, screen: screen).filter { $0.windowID == id }.map { [$0.minX, $0.maxX] }
+    }
+
+    @Test func uncoveredWindowHasOneLedge() {
+        #expect(spans([window(1, 100, 100, 400, 300)], id: 1) == [[106, 494]])
+    }
+
+    @Test func frontWindowSplitsTheEdgeBehindIt() {
+        let windows = [window(1, 200, 50, 100, 300), window(2, 100, 100, 400, 300)]
+        #expect(spans(windows, id: 2) == [[106, 200], [300, 494]])
+        #expect(spans(windows, id: 1) == [[206, 294]])
+    }
+
+    @Test func windowsBehindOrBelowDoNotHideTheEdge() {
+        #expect(spans([window(1, 100, 100, 400, 300), window(2, 0, 50, 900, 600)], id: 1) == [[106, 494]])
+        #expect(spans([window(2, 0, 200, 900, 300), window(1, 100, 100, 400, 300)], id: 1) == [[106, 494]])
+    }
+
+    @Test func fullyCoveredFullScreenAndTinyEdgesAreSkipped() {
+        #expect(spans([window(1, 0, 50, 900, 600), window(2, 100, 100, 400, 300)], id: 2).isEmpty)
+        #expect(spans([window(1, 0, 0, 1000, 800)], id: 1).isEmpty)
+        #expect(spans([window(1, 100, 100, 45, 300)], id: 1).isEmpty)
+    }
+
+    @Test func ledgesAreClippedToTheScreen() {
+        #expect(spans([window(1, 900, 100, 400, 300)], id: 1) == [[906, 1000]])
+        #expect(spans([window(1, 1200, 100, 400, 300)], id: 1).isEmpty)
+    }
+}
